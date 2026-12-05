@@ -8,6 +8,7 @@ import subprocess
 def enable(tree):
     integration = Path(__file__).resolve().parents[1]
     for name in ('usr/sbin/mf297d-radio-prepare', 'usr/sbin/mf297d-rf-profile',
+                 'usr/sbin/mf297d-rf2g-profile',
                  'etc/init.d/mf297d-radio', 'etc/config/mf297d-rf'):
         dest = tree / 'files' / name
         if name.startswith('etc/config/') and dest.exists():

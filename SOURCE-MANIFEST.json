@@ -142,8 +142,8 @@
       "sha256": "414e51d446bcedad6df68912bc557ce3c7bd13a9f7b0c6bbab4432d389f4cdc7"
     },
     "nss/build.sh": {
-      "bytes": 2288,
-      "sha256": "a36ec093b7702a0366d60782dc070924cf771b9c3fb8c260603d4ee30011302c"
+      "bytes": 2496,
+      "sha256": "7ee62c25bd157ae26951d9c5b11c764d4495048a8a5f40cae6419d60084a459f"
     },
     "nss/config/initramfs.config": {
       "bytes": 304575,
@@ -203,7 +203,7 @@
     },
     "nss/overlay/files/etc/config/nss": {
       "bytes": 159,
-      "sha256": "2a8e30be90e526a3065e40815e0c5aa5ccd754cfe12d2977138cc17e058751ec"
+      "sha256": "8bdb2cffc572c9b3ec3a897c2e9267fa9af7504c66d75af19703508fdd176fcb"
     },
     "nss/overlay/files/etc/config/rpcd": {
       "bytes": 169,
@@ -270,8 +270,8 @@
       "sha256": "f365338076f4c095f63388a7f72ad4deda975658d1d48e351f98d1a1c667b5b8"
     },
     "nss/overlay/files/usr/sbin/mf297d-radio-prepare": {
-      "bytes": 2619,
-      "sha256": "f0dc9f67582b27bb36b6f63c944ac6319b5c1c150bd24ea58db0a8c43569f421"
+      "bytes": 2765,
+      "sha256": "7210aea084311b60b4d6ca131e22aebdebac069f02dc58d89beb9e08a73a74c1"
     },
     "nss/overlay/files/usr/sbin/mf297d-wifi-led": {
       "bytes": 1373,
@@ -430,8 +430,8 @@
       "sha256": "4a5103e8c9783f8b7f77a7fe04ff0ea451cb9f5786176d483d7886675beee790"
     },
     "nss/src/radio-prepare": {
-      "bytes": 2619,
-      "sha256": "f0dc9f67582b27bb36b6f63c944ac6319b5c1c150bd24ea58db0a8c43569f421"
+      "bytes": 2765,
+      "sha256": "7210aea084311b60b4d6ca131e22aebdebac069f02dc58d89beb9e08a73a74c1"
     },
     "nss/src/reader-build.json": {
       "bytes": 384,
@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 13938,
-      "sha256": "b9ebc54c152b2bc4a75c88472440e3dd29ace04817a8c308e4715440ecf53aef"
+      "bytes": 14118,
+      "sha256": "582eab4f213d70256c750b2a2cbe86b062782d08facaa6cfc57be4c7da9d09a1"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -1066,16 +1066,40 @@
       "sha256": "be772c96276fa60f42480c2f1ada3f754b2cc25752c8fb6c33e8f96ac6365971"
     },
     "nss/tools/enable-rf-profile.py": {
-      "bytes": 1364,
-      "sha256": "acf31e99be478a797aa837e6b01faa9e1df9989025fd612c3e0a16effd2918bf"
+      "bytes": 1413,
+      "sha256": "9789a447dd500c6e26905933796e2a07aeb9f89a4e67c34000e76054d713185c"
     },
     "nss/overlay/files/etc/config/mf297d-rf": {
-      "bytes": 45,
-      "sha256": "226a81340f75fdc6b014f6d506be31147c0d7bd76b85a119cd82391b0e8a2fcc"
+      "bytes": 63,
+      "sha256": "7cb1bf0bd826a2ab2f687131cacf4d139f5ceb9a1b6e446ab1ef21941f9b257c"
     },
     "nss/overlay/files/usr/sbin/mf297d-rf-profile": {
       "bytes": 1237,
       "sha256": "e85afa10468aa1e59688d9fafa0a8008136375023fbac587bc10f11179f442e1"
+    },
+    "nss/RPS-AND-2G.md": {
+      "bytes": 4325,
+      "sha256": "8782fef1c632369a2aa327aecefeb11a126de2549b183249cff617ba9c81e3d8"
+    },
+    "nss/src/rf_2g_profile.c": {
+      "bytes": 2035,
+      "sha256": "15b05745f8cc926a0c66efc2c89cab2f0bbf9064d2c781dcd941f81f09434660"
+    },
+    "nss/tools/enable-rps.py": {
+      "bytes": 1455,
+      "sha256": "cb6763d58188212894efa3ef5245d3aa63deae15b3fb3727bca1ffcbbd4812a2"
+    },
+    "nss/tests/test-rf2g-profile.py": {
+      "bytes": 2374,
+      "sha256": "faefcee6843ccdd597c51bf8818a53f85b485de8641ce855c0655fd2fe8bc2ab"
+    },
+    "nss/overlay/files/etc/uci-defaults/96-mf297d-rps": {
+      "bytes": 504,
+      "sha256": "dd8b10dcce10979e236a07e31740391bc47d2ca8f9d706caa560dc8e1678c394"
+    },
+    "nss/overlay/files/usr/sbin/mf297d-rf2g-profile": {
+      "bytes": 1423,
+      "sha256": "301f966aec13607f735062c567212779443e46ce75a650e00f701a6ee5d559c4"
     }
   }
 }

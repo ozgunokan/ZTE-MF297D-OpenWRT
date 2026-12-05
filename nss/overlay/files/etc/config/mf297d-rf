@@ -1,2 +1,3 @@
 config profile 'general'
 	option enabled '1'
+	option two_g '0'

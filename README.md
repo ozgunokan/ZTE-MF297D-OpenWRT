@@ -1,5 +1,10 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+## NSS RPS ve 2,4 GHz incelemesi
+
+NSS RPS varsayılanı düzeltildi. 2,4 GHz OFDM/HE deneme profili ve sınırları:
+[İnceleme, ölçümler ve geri dönüş](nss/RPS-AND-2G.md).
+
 ## 5 Aralık 2026 güncellemesi
 
 5 GHz hedef güç profili, DivineWRT netstat seçimi ve xDivine-Ray 1.0.33 için

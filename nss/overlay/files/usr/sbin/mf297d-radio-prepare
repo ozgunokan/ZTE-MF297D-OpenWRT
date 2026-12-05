@@ -56,3 +56,6 @@ fi
 if [ -x /usr/sbin/mf297d-rf-profile ]; then
  /usr/sbin/mf297d-rf-profile || logger -t mf297d-rf 'Profile setup failed; inspect boot log'
 fi
+if [ -x /usr/sbin/mf297d-rf2g-profile ]; then
+ /usr/sbin/mf297d-rf2g-profile || logger -t mf297d-rf2g 'Profile setup failed; inspect boot log'
+fi

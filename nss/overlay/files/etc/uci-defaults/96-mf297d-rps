@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Migrate the old MF297D default once; later explicit user changes are retained.
+[ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = zte,mf297d ] || exit 0
+[ "$(uci -q get nss.general.mf297d_rps_migrated)" != 1 ] || exit 0
+uci -q get nss.general >/dev/null || exit 1
+uci set nss.general.enable_rps='1'
+uci set nss.general.mf297d_rps_migrated='1'
+uci commit nss
+logger -t mf297d-rps 'Enabled NSS RPS default; IRQ placement applies after NSS bring-up'
+exit 0
