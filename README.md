@@ -1,5 +1,12 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+## 5 Aralık 2026 güncellemesi
+
+5 GHz hedef güç profili, DivineWRT netstat seçimi ve xDivine-Ray 1.0.33 için
+[güncelleme notları](docs/UPDATE-20261205.md). Güç profilinin ölçümleri ve kapatma
+komutu: [RF güç profili](nss/RF-POWER.md).
+
+
 Çekirdekle uyumsuz eski Wi-Fi/NSS modüllerinin firmware'e girmesini engelleyen
 [modül ABI kontrolü](docs/MODULE-ABI-CHECK.md) eklendi.
 

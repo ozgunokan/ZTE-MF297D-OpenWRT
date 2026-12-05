@@ -142,8 +142,8 @@
       "sha256": "414e51d446bcedad6df68912bc557ce3c7bd13a9f7b0c6bbab4432d389f4cdc7"
     },
     "nss/build.sh": {
-      "bytes": 2080,
-      "sha256": "d82529e653283adfa1b5cc7ea27237dfe83556b80b9e2ece2153c5c322a7aed0"
+      "bytes": 2288,
+      "sha256": "a36ec093b7702a0366d60782dc070924cf771b9c3fb8c260603d4ee30011302c"
     },
     "nss/config/initramfs.config": {
       "bytes": 304575,
@@ -270,8 +270,8 @@
       "sha256": "f365338076f4c095f63388a7f72ad4deda975658d1d48e351f98d1a1c667b5b8"
     },
     "nss/overlay/files/usr/sbin/mf297d-radio-prepare": {
-      "bytes": 2479,
-      "sha256": "7f1d7be73c7a96a57e3d6553df60b701bcadc015f17ea7c2956402a4c22a5e89"
+      "bytes": 2619,
+      "sha256": "f0dc9f67582b27bb36b6f63c944ac6319b5c1c150bd24ea58db0a8c43569f421"
     },
     "nss/overlay/files/usr/sbin/mf297d-wifi-led": {
       "bytes": 1373,
@@ -430,8 +430,8 @@
       "sha256": "4a5103e8c9783f8b7f77a7fe04ff0ea451cb9f5786176d483d7886675beee790"
     },
     "nss/src/radio-prepare": {
-      "bytes": 2479,
-      "sha256": "7f1d7be73c7a96a57e3d6553df60b701bcadc015f17ea7c2956402a4c22a5e89"
+      "bytes": 2619,
+      "sha256": "f0dc9f67582b27bb36b6f63c944ac6319b5c1c150bd24ea58db0a8c43569f421"
     },
     "nss/src/reader-build.json": {
       "bytes": 384,
@@ -502,8 +502,8 @@
       "sha256": "c4230c9e34be602a27703a8acbb2ddcf56e65169e65878c5fe69623ff97b19c5"
     },
     "README.md": {
-      "bytes": 13687,
-      "sha256": "ec56e69c7c8b533afb7bdb3cdb2fd1b1ceec172c559351c1f230662aeb95404f"
+      "bytes": 13938,
+      "sha256": "b9ebc54c152b2bc4a75c88472440e3dd29ace04817a8c308e4715440ecf53aef"
     },
     "reference/env-writer/README.md": {
       "bytes": 961,
@@ -1048,6 +1048,34 @@
     "docs/MODULE-ABI-CHECK.md": {
       "bytes": 1897,
       "sha256": "23c73647a9a271525d7f1d69d8f0953cfb60e7388269a0708208f9ba92a922c5"
+    },
+    "docs/UPDATE-20261205.md": {
+      "bytes": 1242,
+      "sha256": "7613caf9af8c75fda1faec720904cf712083badd573c4c6b38b15a2f3bd5ad75"
+    },
+    "nss/RF-POWER.md": {
+      "bytes": 2091,
+      "sha256": "cb9ee81370bdd1737ef2e1a0a64e449c465f16c7c67005e156624a1ff7eb0682"
+    },
+    "nss/src/rf_profile.c": {
+      "bytes": 1955,
+      "sha256": "0879ed7267bb4b857a77de8c6a177f6782466b5b2db93892d078f4de25347749"
+    },
+    "nss/tests/test-rf-profile.py": {
+      "bytes": 2790,
+      "sha256": "be772c96276fa60f42480c2f1ada3f754b2cc25752c8fb6c33e8f96ac6365971"
+    },
+    "nss/tools/enable-rf-profile.py": {
+      "bytes": 1364,
+      "sha256": "acf31e99be478a797aa837e6b01faa9e1df9989025fd612c3e0a16effd2918bf"
+    },
+    "nss/overlay/files/etc/config/mf297d-rf": {
+      "bytes": 45,
+      "sha256": "226a81340f75fdc6b014f6d506be31147c0d7bd76b85a119cd82391b0e8a2fcc"
+    },
+    "nss/overlay/files/usr/sbin/mf297d-rf-profile": {
+      "bytes": 1237,
+      "sha256": "e85afa10468aa1e59688d9fafa0a8008136375023fbac587bc10f11179f442e1"
     }
   }
 }

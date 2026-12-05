@@ -1,0 +1,2 @@
+config profile 'general'
+	option enabled '1'

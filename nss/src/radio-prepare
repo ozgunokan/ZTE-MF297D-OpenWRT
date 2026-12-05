@@ -53,3 +53,6 @@ if [ ! -s "$fw/IPQ5018/hw1.0/cal-ahb-c000000.wifi.bin" ] || [ ! -s "$fw/QCN6122/
  rm -f "$temp/IPQ5018/hw1.0/cal-ahb-c000000.wifi.bin" "$temp/QCN6122/hw1.0/cal-ahb-b00a040.wifi.bin"
  rmdir "$temp/IPQ5018/hw1.0" "$temp/IPQ5018" "$temp/QCN6122/hw1.0" "$temp/QCN6122" "$temp"
 fi
+if [ -x /usr/sbin/mf297d-rf-profile ]; then
+ /usr/sbin/mf297d-rf-profile || logger -t mf297d-rf 'Profile setup failed; inspect boot log'
+fi

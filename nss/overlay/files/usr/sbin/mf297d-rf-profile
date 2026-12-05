@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Boot before NSS loads ath11k; retain the owner's on-flash factory data.
+set -eu
+[ "$(cat /tmp/sysinfo/board_name)" = zte,mf297d ] || exit 0
+[ "$(uci -q get mf297d-rf.general.enabled || echo 0)" = 1 ] || exit 0
+dir=/lib/firmware/ath11k/QCN6122/hw1.0
+board=$dir/board.bin
+cal=$dir/cal-ahb-b00a040.wifi.bin
+state=/tmp/mf297d-rf-profile
+[ ! -e "$state/active" ] || exit 0
+if [ "$(sha256sum "$board" | cut -d ' ' -f 1)" != c6beb353e02ac7874320e2aea66944229a7f2140b4a97b2f9e1ac88b98e54400 ]; then
+ logger -t mf297d-rf 'Unsupported board file; original power profile retained'
+ exit 0
+fi
+if [ -d /sys/class/ieee80211/phy1 ]; then
+ logger -t mf297d-rf 'Radio already registered; profile requires reboot'
+ exit 0
+fi
+mkdir -p "$state"
+work=$(mktemp -d "$state/candidate.XXXXXX")
+if ! /usr/sbin/mf297d-rf-patch "$board" "$cal" "$work/board.bin" "$work/cal.bin"; then
+ logger -t mf297d-rf 'Calibration validation failed; original power profile retained'
+ exit 0
+fi
+mount -o bind "$work/board.bin" "$board"
+if ! mount -o bind "$work/cal.bin" "$cal"; then
+ umount "$board"
+ exit 1
+fi
+touch "$state/active"
+logger -t mf297d-rf '+8 dB target profile active in RAM; country/DFS limits remain enforced'
