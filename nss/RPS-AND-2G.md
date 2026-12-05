@@ -57,8 +57,8 @@ BDF, hatalı checksum veya uyuşmayan hedef tablosunda profil uygulanmaz.
 Çıktılar yalnız RAM'den bağlanır; ART/MTD/ENV yazılmaz.
 
 **Genel kaynak varsayılanında bu deneysel profil kapalıdır** (`two_g=0`).
-İstemciyle karşılaştırmalı hız/EVM testi yapılamadığı için tüm kullanıcılara
-performans düzeltmesi olarak varsayılan açılmıyor. Bu profil +5 dB gerçek RF
+İstemci karşılaştırmasında tekrarlanabilir hız kazancı görülmediği ve EVM
+ölçülmediği için tüm kullanıcılara varsayılan açılmıyor. Bu profil +5 dB gerçek RF
 kazancı veya 24/26 dBm yayın garantisi vermez; TR/20 dBm sınırı korunur.
 
 Desteklenen kendi cihazında denemek için:
@@ -79,5 +79,7 @@ başlatın. 5 GHz profili ayrı `general.enabled` ayarıyla yönetilmeye devam e
 Kendi cihazımızdaki açılış kontrolünde profil etkinleşti; `iw` 20 dBm,
 firmware `Channel TX power=40` bildirdi. Etkin dosyaların hash'leri native/ARM64
 yardımcı doğrulamasıyla eşleşti. RPS yeniden başlatma sonrası kendiliğinden
-açıldı ve CPU1 kuyruğu trafik taşımaya devam etti. İstemci testi yapılamadığı
-için 2,4 GHz sinyal/hız artışı veya uzun süreli RF kararlılığı doğrulanmış değildir.
+açıldı ve CPU1 kuyruğu trafik taşımaya devam etti. Sonradan tamamlanan
+[üç aşamalı istemci karşılaştırmasında](RF-CLIENT-TEST-20261205.md) hız medyanları
+profil açık / stok / tekrar açık için 137,19 / 138,43 / 91,79 Mbps oldu.
+Tekrarlanabilir sinyal/hız artışı ve uzun süreli RF kararlılığı doğrulanmış değildir.
