@@ -1,5 +1,9 @@
 # MF297D güç profili: 5 Aralık 2026 istemci karşılaştırması
 
+Bu belge önceki 24 hedefli / TR karşılaştırmasını kaydeder. Sonraki kullanıcı
+isteğiyle değişen PA / 30–26 proje varsayılanları için
+[güncel hedef profillerine](RF2G-TARGET-PROFILES.md) bakın.
+
 ## 2,4 GHz: ölçüm var, tekrarlanabilir hız kazancı yok
 
 Aynı konumda bırakılan Wi-Fi 6 telefonla yerel HTTP indirme testi yapıldı.
@@ -27,8 +31,8 @@ A2'de B'ye göre beacon daha güçlü raporlandı, ancak A1 aynı sonucu tekrarl
 A2 kanal gürültüsü −94, B −99 dBm raporlandı; koşullar tamamen sabit değildi.
 
 **Sonuç:** bu konumda 2,4 GHz profiliyle tekrarlanabilir sinyal/hız artışı
-kanıtlanmadı. Son seride hız daha düşüktü. Genel kaynaklarda `two_g=0` varsayılanı
-korunuyor; profil deneysel ve isteğe bağlıdır. +5 dB hedef değişikliği, fiziksel
+kanıtlanmadı. Son seride hız daha düşüktü. Bu aşamadaki kaynaklarda `two_g=0`
+varsayılanı korunmuştu; profil deneysel ve isteğe bağlıydı. +5 dB hedef değişikliği, fiziksel
 olarak +5 dB çıkış veya daha yüksek hız garantisi değildir. Kullanıcının cihazında
 isteği doğrultusunda profil açık bırakıldı; geri almak için `two_g=0`, commit ve
 normal reboot gerekir. Uzun süreli kararlılık ve EVM ölçülmedi.

@@ -1,5 +1,20 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+## Güncel Wi-Fi profili: PA / 30–26
+
+Kaynak Wi-Fi şablonu iki radyoda `PA`, 2,4 GHz'te 30 hedefli deneysel profil,
+5 GHz'te 26 dBm isteği kullanır. 5 GHz varsayılanı kanal 36 / HE80'dir; PA altında
+kanal 100–144'ü bu cihazın firmware'i 24 dBm ile sınırlayabilir.
+Ülke seçimi bulunduğunuz yerin kanal/güç kurallarını belirler; PA başka ülkelerde
+uygun ülke seçimi yerine geçmez. Bildirilen güç, kalibre RF/EIRP ölçümü değildir.
+
+[Profil ayrıntıları ve önceki profile dönüş](nss/RF2G-TARGET-PROFILES.md),
+[30 dBm 5 GHz geçici testinin sonucu](nss/RF5G30-TRIAL-20261205.md).
+5 GHz'in 30 hedefli denemesi kalıcı varsayılanlara eklenmedi. Genel Wi-Fi
+şablonunda radyolar ilk yapılandırmaya kadar kapalıdır; kişisel SSID/parolalar
+bu depoda bulunmaz. Mevcut derleme alanının `files/etc/config/mf297d-rf` dosyası
+korunduğu için eski alanlarda hedef seçimi ayrıca kontrol edilmelidir.
+
 ## NSS RPS ve 2,4 GHz incelemesi
 
 NSS RPS varsayılanı düzeltildi. 2,4 GHz OFDM/HE deneme profili ve sınırları:

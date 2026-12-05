@@ -1,8 +1,10 @@
 # 2,4 GHz deneysel hedef profilleri
 
 `two_g=1` ile açılan profil `two_g_target` üzerinden seçilir. Seçim belirtilmezse
-önceki 24 hedefli profil kullanılır; genel kaynaklarda `two_g=0` varsayılanı
-korunur. Profil adları kalibre çıkış gücü ölçümü değildir.
+önceki 24 hedefli profil kullanılır. Güncel proje yapılandırması açık olarak
+`two_g=1`, `two_g_target=30` ve Wi-Fi şablonunda PA seçer. Profil adları kalibre
+çıkış gücü ölçümü değildir. Eski `files/etc/config/mf297d-rf` yapılandırmaları
+derleme sırasında korunduğundan mevcut alanlarda değerleri kontrol edin.
 
 | Seçim | OFDM/HE hedef değişimi | CCK hedef baytları |
 | --- | --- | --- |
@@ -47,4 +49,5 @@ eşleşti. RPS, NSS, LTE QMAP, VPN HTTP 200 ve NFC kontrolleri geçti; telefona
 Bu kontrol 30 hedefinin yüklendiğini ve temel bağlantının çalıştığını gösterir.
 Gerçek 30 dBm RF/EIRP, EVM, yüksek yük verimi veya daha iyi kapsama doğrulanmadı.
 Önceki 24 profiliyle karşılaştırmalı hız kazancı iddiası yoktur. Kullanıcının
-özel derlemesinde seçim 30 olarak kaydedildi; genel kaynak varsayılanı kapalıdır.
+özel derlemesinde seçim 30 olarak kaydedildi. Sonraki kullanıcı isteğiyle proje
+varsayılanı da PA / 30 hedefli 2,4 GHz ve 26 dBm istekli 5 GHz olarak güncellendi.

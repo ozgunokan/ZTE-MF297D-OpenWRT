@@ -1,4 +1,4 @@
 config profile 'general'
 	option enabled '1'
-	option two_g '0'
-	option two_g_target '24'
+	option two_g '1'
+	option two_g_target '30'

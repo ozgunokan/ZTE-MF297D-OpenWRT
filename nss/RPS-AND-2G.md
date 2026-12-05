@@ -1,5 +1,9 @@
 # MF297D: NSS RPS ve 2,4 GHz incelemesi
 
+Güncel proje varsayılanı kullanıcı isteğiyle PA / 2,4 GHz 30 hedefi / 5 GHz 26 dBm
+isteğidir. Aşağıdaki TR/20 ölçümleri önceki karşılaştırma aşamasını anlatır.
+[Güncel seçimler ve geri dönüş](RF2G-TARGET-PROFILES.md).
+
 ## NSS RPS
 
 5 Aralık 2026'da kendi cihazımızda `nss.general.enable_rps=0` ve
@@ -38,8 +42,8 @@ bayt. İlk 131072 baytın XOR16 sonucu her ikisinde de `ffff`. Rehberde belirtil
 CCK alanındaki yedi bayt `0x54`; OFDM/HE alanındaki 190 bayt `0x2c..0x40`
 aralığında. Board ile cihazın kalibrasyonundaki hedef tablolar eşleşiyor.
 
-Rehberin `PA` ülke kodu ve 24/26/28 dBm çıkış adımları uygulanmıyor. Mevcut
-cihaz TR'de kalır. [Linux wireless-regdb TR kaydı](https://kernel.googlesource.com/pub/scm/linux/kernel/git/wens/wireless-regdb/+/refs/heads/master/db.txt)
+Bu ilk karşılaştırmada rehberin `PA` ülke kodu ve 24/26/28 dBm çıkış adımları
+uygulanmadı; cihaz TR'de kaldı. [Linux wireless-regdb TR kaydı](https://kernel.googlesource.com/pub/scm/linux/kernel/git/wens/wireless-regdb/+/refs/heads/master/db.txt)
 2,4 GHz için 20 dBm sınırı tanımlar. `iw` veya firmware'in bildirdiği değer,
 anten dahil kalibre EIRP ya da tüm HE modlarının gerçek çıkış gücü ölçümü değildir.
 
@@ -49,7 +53,7 @@ Bu cihazda 24/26/28 dBm fiziksel güç veya EVM ölçümü yapılmadı.
 
 ## Sınırlı OFDM/HE denemesi
 
-Kaynaklara ayrı bir `two_g` profili eklendi. Varsayılan 24 hedefli seçimde doğrulanmış b24 dosyasında yalnız
+Kaynaklara ayrı bir `two_g` profili eklendi. İlk 24 hedefli seçimde doğrulanmış b24 dosyasında yalnız
 `0x45c8..0x4685` içindeki 190 hedef bayta rehberin +5 dB hedef adımı uygulanır.
 CCK, CTL, 5 GHz alanları ve MAC/ölçülmüş kalibrasyon baytları korunur. Checksum
 yenilenir; 131073 baytlık board uzunluğu ve son sıfır bayt korunur. Bilinmeyen
@@ -57,12 +61,12 @@ BDF, hatalı checksum veya uyuşmayan hedef tablosunda profil uygulanmaz.
 Çıktılar yalnız RAM'den bağlanır; ART/MTD/ENV yazılmaz.
 
 Sonradan eklenen [26/30 deneysel hedef seçimleri](RF2G-TARGET-PROFILES.md)
-CCK hedeflerini de değiştirir; varsayılan seçim 24 olarak kalır. Bu isimler
-gerçek RF çıkışı veya EVM ölçümü değildir. 30 seçimi varsayılan açılmaz.
+CCK hedeflerini de değiştirir. Bu isimler gerçek RF çıkışı veya EVM ölçümü değildir.
+Yardımcıya seçim verilmezse 24 kullanılır; güncel proje yapılandırması açıkça 30 seçer.
 
-**Genel kaynak varsayılanında bu deneysel profil kapalıdır** (`two_g=0`).
-İstemci karşılaştırmasında tekrarlanabilir hız kazancı görülmediği ve EVM
-ölçülmediği için tüm kullanıcılara varsayılan açılmıyor. Bu profil +5 dB gerçek RF
+**Bu karşılaştırmanın yapıldığı sürümde profil genel varsayılanda kapalıydı.**
+İstemci karşılaştırmasında tekrarlanabilir hız kazancı görülmedi ve EVM ölçülmedi.
+Sonraki 30 hedefli açılış kontrolü bu hız ölçümlerinden ayrıdır. İlk profil +5 dB gerçek RF
 kazancı veya 24/26 dBm yayın garantisi vermez; TR/20 dBm sınırı korunur.
 
 Desteklenen kendi cihazında denemek için:
