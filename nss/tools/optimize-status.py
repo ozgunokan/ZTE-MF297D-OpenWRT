@@ -84,8 +84,17 @@ def patch_traffic(text):
 
 def stage(tree):
     relative = Path('www/luci-static/resources/view/status/include')
+    config = (tree/'.config').read_text() if (tree/'.config').is_file() else ''
+    traffic_enabled = 'CONFIG_PACKAGE_luci-app-netstat=y' in config.splitlines()
     for name, patch in [('16_nss_offload.js', patch_nss), ('08_stats.js', patch_traffic)]:
         target = tree/'files'/relative/name
+        if name == '08_stats.js' and not traffic_enabled:
+            # files/ overrides survive package deselection. Do not resurrect the
+            # removed app by copying its card from the package source tree.
+            if target.is_file() and 'netstat-box' in target.read_text(encoding='utf-8'):
+                target.unlink()
+                print('Removed disabled netstat Status override:', name)
+            continue
         source = target if target.is_file() else None
         if source is None:
             for base in [tree/'package', tree/'feeds']:

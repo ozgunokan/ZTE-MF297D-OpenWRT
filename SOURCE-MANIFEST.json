@@ -930,8 +930,8 @@
       "sha256": "919deada07f308c7c0e7d5b288a19e17d5106f3de2c929f9d0f9ab43147ab6b4"
     },
     "nss/tools/optimize-status.py": {
-      "bytes": 4508,
-      "sha256": "59fbb4e4801abc66499c56eae9ffcabd3efa49817e799cfd65aa9514bf3b0dca"
+      "bytes": 4985,
+      "sha256": "3538b6630021906c069319fc15550532e4aee2ae8277efb5a41c2a560e8ee598"
     },
     "nss/tools/fix-port-labels.py": {
       "bytes": 864,
