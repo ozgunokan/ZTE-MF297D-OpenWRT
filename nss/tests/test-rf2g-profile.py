@@ -36,6 +36,20 @@ class ProfileTest(unittest.TestCase):
             self.assertEqual((d/'outboard').read_bytes()[-1],0)
             self.assertNotEqual(run().returncode,0)
             (d/'outboard').unlink();(d/'outcal').unlink()
+            for target,boost,cck in [('26',28,0x5c),('30',44,0x6c)]:
+                result=subprocess.run([str(d/'patch'),str(d/'board'),str(d/'cal'),str(d/'outboard'),str(d/'outcal'),target],capture_output=True)
+                self.assertEqual(result.returncode,0)
+                for name,old in [('outboard',board),('outcal',cal)]:
+                    new=(d/name).read_bytes()
+                    self.assertEqual(len(new),len(old));self.assertEqual(checksum(new),0xffff)
+                    self.assertEqual(new[0x45be:0x45c5],bytes([cck])*7)
+                    self.assertEqual(new[0x45c8:0x4686],bytes(x+boost for x in old[0x45c8:0x4686]))
+                    changed=[i for i,(a,b) in enumerate(zip(old,new)) if a!=b]
+                    self.assertEqual(sum(0x45be<=i<0x45c5 or 0x45c8<=i<0x4686 for i in changed),197)
+                    self.assertTrue(all(0x45be<=i<0x45c5 or 0x45c8<=i<0x4686 or i in (10,11) for i in changed))
+                (d/'outboard').unlink();(d/'outcal').unlink()
+            bad=subprocess.run([str(d/'patch'),str(d/'board'),str(d/'cal'),str(d/'outboard'),str(d/'outcal'),'31'],capture_output=True)
+            self.assertNotEqual(bad.returncode,0);self.assertFalse((d/'outboard').exists())
             board[-1]=1;(d/'bad-tail').write_bytes(board)
             self.assertNotEqual(run('bad-tail').returncode,0)
             self.assertFalse((d/'outboard').exists())

@@ -49,12 +49,16 @@ Bu cihazda 24/26/28 dBm fiziksel güç veya EVM ölçümü yapılmadı.
 
 ## Sınırlı OFDM/HE denemesi
 
-Kaynaklara ayrı bir `two_g` profili eklendi. Doğrulanmış b24 dosyasında yalnız
+Kaynaklara ayrı bir `two_g` profili eklendi. Varsayılan 24 hedefli seçimde doğrulanmış b24 dosyasında yalnız
 `0x45c8..0x4685` içindeki 190 hedef bayta rehberin +5 dB hedef adımı uygulanır.
 CCK, CTL, 5 GHz alanları ve MAC/ölçülmüş kalibrasyon baytları korunur. Checksum
 yenilenir; 131073 baytlık board uzunluğu ve son sıfır bayt korunur. Bilinmeyen
 BDF, hatalı checksum veya uyuşmayan hedef tablosunda profil uygulanmaz.
 Çıktılar yalnız RAM'den bağlanır; ART/MTD/ENV yazılmaz.
+
+Sonradan eklenen [26/30 deneysel hedef seçimleri](RF2G-TARGET-PROFILES.md)
+CCK hedeflerini de değiştirir; varsayılan seçim 24 olarak kalır. Bu isimler
+gerçek RF çıkışı veya EVM ölçümü değildir. 30 seçimi varsayılan açılmaz.
 
 **Genel kaynak varsayılanında bu deneysel profil kapalıdır** (`two_g=0`).
 İstemci karşılaştırmasında tekrarlanabilir hız kazancı görülmediği ve EVM

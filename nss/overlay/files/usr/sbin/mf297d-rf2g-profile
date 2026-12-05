@@ -3,11 +3,20 @@
 set -eu
 [ "$(cat /tmp/sysinfo/board_name)" = zte,mf297d ] || exit 0
 [ "$(uci -q get mf297d-rf.general.two_g || echo 0)" = 1 ] || exit 0
-# The attached PA/high-power recipe is not applied. Keep the actual local domain.
-[ "$(uci -q get wireless.radio0.country || true)" = TR ] || {
- logger -t mf297d-rf2g 'TR country required for this limited trial; original profile retained'
- exit 0
-}
+# Explicit opt-in above; retain the configured country and firmware limits.
+# The target-table patch does not guarantee the requested RF output power.
+case "$(uci -q get wireless.radio0.country || true)" in
+ TR|PA) ;;
+ *) logger -t mf297d-rf2g 'Unsupported country for target profile; original profile retained'; exit 0;;
+esac
+target=$(uci -q get mf297d-rf.general.two_g_target || echo 24)
+case "$target" in
+ 24|26) ;;
+ 30) [ "$(uci -q get wireless.radio0.country)" = PA ] || {
+  logger -t mf297d-rf2g '30 target trial requires explicit PA selection; original profile retained'; exit 0;
+ };;
+ *) logger -t mf297d-rf2g 'Invalid target profile; original profile retained'; exit 0;;
+esac
 dir=/lib/firmware/ath11k/IPQ5018/hw1.0
 state=/tmp/mf297d-rf2g-profile
 [ ! -e "$state/active" ] || exit 0
@@ -21,7 +30,7 @@ state=/tmp/mf297d-rf2g-profile
 }
 mkdir -p "$state"
 work=$(mktemp -d "$state/candidate.XXXXXX")
-if ! /usr/sbin/mf297d-rf2g-patch "$dir/board.bin" "$dir/cal-ahb-c000000.wifi.bin" "$work/board.bin" "$work/cal.bin"; then
+if ! /usr/sbin/mf297d-rf2g-patch "$dir/board.bin" "$dir/cal-ahb-c000000.wifi.bin" "$work/board.bin" "$work/cal.bin" "$target"; then
  logger -t mf297d-rf2g 'Validation failed; original profile retained'
  exit 0
 fi
@@ -31,4 +40,5 @@ if ! mount -o bind "$work/cal.bin" "$dir/cal-ahb-c000000.wifi.bin"; then
  exit 1
 fi
 touch "$state/active"
-logger -t mf297d-rf2g 'Experimental OFDM/HE +5 dB targets active in RAM; CCK/CTL/country unchanged, TR limit enforced'
+printf '%s\n' "$target" > "$state/target"
+logger -t mf297d-rf2g "Experimental target profile $target active in RAM; CTL/country unchanged, configured country/firmware limits retained; RF output not measured"

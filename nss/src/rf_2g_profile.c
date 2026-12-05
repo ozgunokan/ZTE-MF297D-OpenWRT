@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-only
-/* Experimental OFDM/HE targets; regulatory/CTL limits remain unchanged. */
+/* Experimental target profiles; regulatory/CTL limits remain unchanged.
+ * Profile names describe requested targets, not measured RF output. */
 #define _POSIX_C_SOURCE 200809L
 #include <fcntl.h>
 #include <stdint.h>
@@ -27,7 +28,14 @@ static int save(const char *name,const unsigned char *b,size_t len) {
 }
 int main(int argc,char **argv) {
  unsigned char board[SIZE+1],cal[SIZE+1];size_t boardlen,callen;
- if(argc!=5){fprintf(stderr,"Use: rf2g-profile BOARD CAL OUTPUT_BOARD OUTPUT_CAL\n");return 2;}
+ unsigned boost=20,cck=0;
+ if(argc!=5&&argc!=6){fprintf(stderr,"Use: rf2g-profile BOARD CAL OUTPUT_BOARD OUTPUT_CAL [24|26|30]\n");return 2;}
+ if(argc==6){
+  if(!strcmp(argv[5],"24")){}
+  else if(!strcmp(argv[5],"26")){boost=28;cck=0x5c;}
+  else if(!strcmp(argv[5],"30")){boost=44;cck=0x6c;}
+  else{fprintf(stderr,"Unsupported target profile\n");return 2;}
+ }
  if(load(argv[1],board,&boardlen,1)||load(argv[2],cal,&callen,0)||
     memcmp(board+0x45be,cal+0x45be,LAST-0x45be)){
   fprintf(stderr,"Unsupported 2 GHz BDF/calibration\n");return 3;
@@ -37,7 +45,8 @@ int main(int argc,char **argv) {
  unsigned char *buffers[]={board,cal};
  for(unsigned n=0;n<2;n++){
   unsigned char *b=buffers[n];
-  for(size_t i=FIRST;i<LAST;i++)b[i]+=20;
+  if(cck)for(size_t i=0x45be;i<0x45c5;i++)b[i]=(unsigned char)cck;
+  for(size_t i=FIRST;i<LAST;i++)b[i]+=(unsigned char)boost;
   b[10]=b[11]=0;uint16_t v=checksum(b)^0xffff;b[10]=v&255;b[11]=v>>8;
   if(checksum(b)!=0xffff)return 5;
  }
