@@ -1,5 +1,11 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+## 7 Aralık 2026: xDivine-Ray 1.0.34
+
+xDivine-Ray 1.0.34, LuCI bağlantısında yanlış cihaz saatini tarayıcıdan düzeltme
+desteğiyle derlemeye alındı. 2,4 GHz 30 hedefli profil varsayılan açık; PA / 30–26
+ayarları korunuyor. [Sürüm ve kontrol notları](docs/UPDATE-20261207.md).
+
 ## Güncel Wi-Fi profili: PA / 30–26
 
 Kaynak Wi-Fi şablonu iki radyoda `PA`, 2,4 GHz'te 30 hedefli deneysel profil,
