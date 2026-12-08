@@ -10,5 +10,9 @@ for pair in qmap:1 mux_id:1 dl_max_size:16384 dl_max_count:32; do
 		changed=1
 	fi
 done
+if [ "$(uci -q get network.lte.pdptype)" = ip ] && ! uci -q get network.lte.autoconnect >/dev/null; then
+	uci set network.lte.autoconnect='1' || exit 1
+	changed=1
+fi
 [ "$changed" = 0 ] || uci commit network
 exit 0

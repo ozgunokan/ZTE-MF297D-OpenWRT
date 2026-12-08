@@ -32,14 +32,37 @@ def transform(text):
     hunks = patch_hunks((INTEGRATION/'patches/uqmi-qmap.patch').read_text(encoding='utf-8'))
     # A partially applied or different QMAP patch must never be silently accepted.
     if all(text.count(new) == 1 for _, new in hunks):
-        return text
+        return session_transform(text)
     if 'proto_config_add_boolean qmap' in text:
         raise ValueError('Different/partial QMAP implementation; restore the uqmi source first')
     for old, new in hunks:
         if text.count(old) != 1:
             raise ValueError('Unsupported uqmi source: QMAP patch context does not match uniquely')
         text = text.replace(old, new, 1)
-    return text
+    return session_transform(text)
+
+
+def session_transform(text):
+    """Attach a netifd-owned task only to MF297D QMAP calls."""
+    anchor = '\n}\n\nqmi_wds_stop() {'
+    hook = '''
+	# MF297D QMAP: keep netifd informed of the actual WDS call and IPv4 address.
+	if [ -n "$muxif" ] && [ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = 'zte,mf297d' ]; then
+		local static4=0
+		[ "$dhcp" = 1 ] || static4=1
+		proto_run_command "$interface" /usr/sbin/mf297d-qmi-session \\
+			"$interface" "$device" "$ifname" "$cid_4" "$pdh_4" "$cid_6" "$pdh_6" "$static4"
+	fi
+'''
+    teardown = '\techo "Stopping network $interface"'
+    kill = '\t# Stop the session task before intentionally stopping WDS.\n\tproto_kill_command "$interface"\n\n'
+    if 'proto_run_command "$interface" /usr/sbin/mf297d-qmi-session' in text:
+        if text.count(hook + anchor) != 1 or text.count(kill + teardown) != 1:
+            raise ValueError('Partial/different MF297D QMI session integration')
+        return text
+    if text.count(anchor) != 1 or text.count(teardown) != 1:
+        raise ValueError('Unsupported QMI session integration context')
+    return text.replace(anchor, hook + anchor, 1).replace(teardown, kill + teardown, 1)
 
 
 def network_defaults(text):
@@ -53,6 +76,11 @@ def network_defaults(text):
         for key, value in [('qmap', '1'), ('mux_id', '1'), ('dl_max_size', '16384'), ('dl_max_count', '32')]:
             if not re.search(r'^\s*option\s+' + key + r'\s', section, re.M):
                 section = section.rstrip() + f"\n\toption {key} '{value}'\n"
+        # IPv4 defaults to modem-native reconnect. Preserve an owner's explicit
+        # choice and do not change IPv6/dual-stack connection semantics.
+        if re.search(r"^\s*option\s+pdptype\s+['\"]?ip['\"]?\s*$", section, re.M):
+            if not re.search(r'^\s*option\s+autoconnect\s', section, re.M):
+                section = section.rstrip() + "\n\toption autoconnect '1'\n"
         sections[index] = section
     return ''.join(sections)
 
@@ -75,7 +103,7 @@ def enable(tree):
     # All source checks succeeded; write only now. Never touch watchdog files.
     for path, content in updates:
         path.write_text(content, encoding='utf-8', newline='\n')
-    for name in ('etc/uci-defaults/97-mf297d-qmap',):
+    for name in ('etc/uci-defaults/97-mf297d-qmap', 'usr/sbin/mf297d-qmi-session'):
         dest = tree/'files'/name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(INTEGRATION/'overlay/files'/name, dest)

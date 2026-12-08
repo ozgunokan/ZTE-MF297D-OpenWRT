@@ -1,0 +1,54 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# netifd owns this task and terminates it when the interface is stopped.
+# No ping/DNS/VPN checks, modem reset, reboot, cron or system watchdog.
+
+qmi_session_problem() {
+	local state="$1" settings current expected
+	case "$state" in
+		'"disconnected"') printf '%s\n' disconnected; return;;
+		'"connected"') ;;
+		*) return;; # A timeout/unsupported response is not proof of a lost call.
+	esac
+	[ "$family" = 4 ] && [ "$static4" = 1 ] || return 0
+	settings=$(uqmi -s -d "$device" -t 2000 --set-client-id "wds,$cid" --get-current-settings 2>/dev/null) || return 0
+	current=$(printf '%s' "$settings" | jsonfilter -e '@.ipv4.ip' 2>/dev/null)
+	expected=$(printf '%s' "$owner" | jsonfilter -e '@["ipv4-address"][0].address' 2>/dev/null)
+	[ -n "$current" ] && [ -n "$expected" ] && [ "$current" != "$expected" ] || return 0
+	# Do not put addresses, APNs or authentication data in system logs.
+	printf '%s\n' address-changed
+}
+
+qmi_session_owned() {
+	[ "$(printf '%s' "$owner" | jsonfilter -e '@.up' 2>/dev/null)" = true ] &&
+	[ "$(printf '%s' "$owner" | jsonfilter -e '@.l3_device' 2>/dev/null)" = "$ifname" ] &&
+	[ "$(printf '%s' "$owner" | jsonfilter -e "@.data.cid_$family" 2>/dev/null)" = "$cid" ] &&
+	[ "$(printf '%s' "$owner" | jsonfilter -e "@.data.pdh_$family" 2>/dev/null)" = "$pdh" ]
+}
+
+qmi_session_main() {
+	interface="$1" device="$2" ifname="$3" cid4="$4" pdh4="$5" cid6="$6" pdh6="$7" static4="$8"
+	local family cid pdh state reason last4= last6= owner latest
+	trap 'exit 0' TERM INT
+	while sleep 10; do
+		for family in 4 6; do
+			if [ "$family" = 4 ]; then cid="$cid4"; pdh="$pdh4"; else cid="$cid6"; pdh="$pdh6"; fi
+			[ -n "$cid" ] && [ -n "$pdh" ] || continue
+			owner=$(ubus call "network.interface.$interface" status 2>/dev/null) || { last4=; last6=; continue; }
+			if ! qmi_session_owned; then last4=; last6=; continue; fi
+			state=$(uqmi -s -d "$device" -t 2000 --set-client-id "wds,$cid" --get-data-status 2>/dev/null) || state=
+			reason=$(qmi_session_problem "$state")
+			if [ "$family" = 4 ]; then latest="$last4"; last4="$reason"; else latest="$last6"; last6="$reason"; fi
+			[ -n "$reason" ] && [ "$reason" = "$latest" ] || continue
+			# Recheck ownership after querying the modem; an old task must not act on a new call.
+			owner=$(ubus call "network.interface.$interface" status 2>/dev/null) || continue
+			qmi_session_owned || continue
+			logger -t mf297d-qmi "${interface}: IPv${family} ${reason} confirmed twice; netifd will reconnect"
+			# Exiting netifd's protocol task triggers its normal teardown/retry,
+			# including WDS client cleanup and a fresh IP, gateway and DNS setup.
+			return 1
+		done
+	done
+}
+
+[ "$INCLUDE_ONLY" = 1 ] || qmi_session_main "$@"

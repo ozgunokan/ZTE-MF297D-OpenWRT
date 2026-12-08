@@ -16,6 +16,7 @@ Yeni derleme için eklenen varsayılanlar:
 ```uci
 config interface 'lte'
  option proto 'qmi'
+ option autoconnect '1'
  option device '/dev/cdc-wdm0'
  option qmap '1'
  option mux_id '1'
@@ -92,3 +93,43 @@ Kaynak uygulama/tekrar uygulama, kullanıcı ayarlarının korunması, eski over
 kontrolü ve taklit modem ile QMAP hata yolları çevrimdışı test edilir.
 Bu kaynak güncellemesi yeni firmware Release'i değildir. Yeni imajın gerçek
 SIM, yeniden açılış ve hız testleri ayrıca yapılmalıdır.
+
+## LTE kopunca bağlı görünme düzeltmesi — 8 Aralık 2026
+
+Canlı cihazda netifd `up: true` ve eski IP/rotayı tutarken, aynı bağlantının
+WDS istemcisi `disconnected` ve `Out of call` döndürüyordu. Yeniden bağlantı
+kurulunca IP değişti ve internet geri geldi. İlk şebeke kopuşunun nedeni
+eldeki kayıtlardan belirlenemedi; USB reseti görülmedi. Sinyal kalitesi zayıftı.
+
+MF297D QMAP oturumuna netifd tarafından yönetilen `mf297d-qmi-session` görevi
+eklendi. Her 10 saniyede yalnız o oturumun WDS durumunu kontrol eder; statik
+IPv4 kullanımında modem IP'sini de netifd adresiyle karşılaştırır. Aynı sorun
+iki ardışık ölçümde doğrulanırsa görev çıkar; netifd normal kapatma/yeniden
+bağlama akışıyla WDS istemcisini temizler, IP/rota/DNS'yi yeniden alır.
+Manuel kapatmada görev durdurulur. Eski CID/PDH başka oturuma aitse işlem yapmaz.
+QMI zaman aşımı, başarısız ping, VPN veya DNS hatası yeniden bağlanma sebebi değildir.
+Bu düzeltme sistem watchdog'unu değiştirmez; cihazı veya modemi yeniden başlatmaz.
+
+IPv4 için `autoconnect '1'` yeni imajın varsayılanıdır. Var olan bir yedekteki
+açık `autoconnect '0'` tercihi otomatik değiştirilmez. Canlı test edilen cihazda
+bu değer ayrıca `1` yapıldı. Kullanıcı ayarı gerekiyorsa:
+
+```sh
+uci set network.lte.autoconnect='1'
+uci commit network
+```
+
+Doğrulama: gerçek WDS oturumu kontrollü kesildi, görev kopuşu algıladı,
+netifd otomatik yeniden bağlandı ve doğrudan HTTPS / Xray SOCKS üzerinden
+HTTP 200 alındı. Bu, uzun süreli şebeke kararlılığı veya bütün RF kopuşlarının
+giderildiği anlamına gelmez. Sağlıklı bağlantı, geçici kopuş, sorgu zaman aşımı,
+IP değişimi, eski oturum, manuel kapatma ve IPv6 kopuş yolları taklit
+komutlarla ayrıca sınandı:
+
+```sh
+python3 nss/tests/test_qmap.py
+SESSION_SCRIPT="$PWD/nss/overlay/files/usr/sbin/mf297d-qmi-session" sh nss/tests/test-qmi-session.sh
+```
+
+İkinci test OpenWrt `jsonfilter` gerektirir ve gerçek modeme komut göndermez.
+Yeni imajın bütün olarak derleme/açılış testi bu canlı dosya testinden ayrıdır.

@@ -40,6 +40,20 @@ class Integration(unittest.TestCase):
         text = "config interface 'lte'\n option proto 'dhcp'\n"
         self.assertEqual(qmap.network_defaults(text), text)
 
+    def test_ipv4_reconnect_default_and_explicit_choice(self):
+        source = "config interface 'lte'\n option proto 'qmi'\n option pdptype 'ip'\n"
+        self.assertIn("option autoconnect '1'", qmap.network_defaults(source))
+        explicit = source + " option autoconnect '0'\n"
+        self.assertIn("option autoconnect '0'", qmap.network_defaults(explicit))
+        self.assertNotIn("option autoconnect '1'", qmap.network_defaults(explicit))
+        dual = source.replace("'ip'", "'ipv4v6'")
+        self.assertNotIn('option autoconnect', qmap.network_defaults(dual))
+
+    def test_partial_session_hook_rejected(self):
+        broken = PATCHED.replace('proto_kill_command "$interface"', ': # missing task cleanup')
+        with self.assertRaises(ValueError):
+            qmap.transform(broken)
+
     def test_override_preflight_and_watchdog_untouched(self):
         with tempfile.TemporaryDirectory() as temp:
             tree = Path(temp)
@@ -60,6 +74,8 @@ class Integration(unittest.TestCase):
             self.assertEqual(package.read_text(encoding='utf-8'), PATCHED)
             self.assertEqual(override.read_text(encoding='utf-8'), PATCHED)
             self.assertEqual(watchdog.read_bytes(), b'watchdog unchanged\n')
+            self.assertEqual((tree/'files/usr/sbin/mf297d-qmi-session').read_bytes(),
+                             (ROOT/'overlay/files/usr/sbin/mf297d-qmi-session').read_bytes())
 
 
 @unittest.skipUnless(os.name != 'nt' and shutil.which('bash'), 'Run mocked shell tests on Linux')
