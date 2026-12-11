@@ -1,5 +1,13 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+## 11 Aralık 2026: stok B16 RAM yükleyici profili
+
+Stok RAM uygulamasına Turkcell B16 profili eklendi. Gerçek cihazda kernel,
+modül ABI özeti, geçiş adresleri ve donanım kimlikleri B18 ile aynı çıktı;
+yeni Windows EXE'sinin `--check` kontrolü B16'da geçti. Hash ve donanım
+kontrolleri korunuyor. [Test kapsamı ve B16 notları](docs/STOCK-B16.md).
+B16'da gerçek RAM geçişi ve NAND kurulumu henüz canlı test edilmedi.
+
 ## 7 Aralık 2026: xDivine-Ray 1.0.34
 
 xDivine-Ray 1.0.34, LuCI bağlantısında yanlış cihaz saatini tarayıcıdan düzeltme
@@ -109,15 +117,18 @@ arayüzde yalnız **`...-sysupgrade.bin`** kullanılır.
 [Basit güncelleme ve kendi firmware'ini derleme](docs/SYSUPGRADE.md) ·
 [Eski kurulumda tek seferlik etkinleştirme](docs/SYSUPGRADE-BOOTSTRAP.md)
 
-## Stok MF297D B18: ilk kurulum
+## Stok MF297D B16/B18: ilk kurulum
 
 **Tek paket: [MF297D-Ilk-Kurulum.zip](https://github.com/ozgunokan/ZTE-MF297D-OpenWRT/releases/tag/mf297d-2026.11.28-install-kit).**
 ZIP içinde yönetici 1.0.7, düzeltilmiş stok RAM yükleyicisi, kernel, RAM dosya sistemi,
 NAND imajı, kexec ve kurulum araçları hazırdır. Dosya derlemeniz veya ayrı ayrı
 imaj seçmeniz gerekmez. Tam stok yedeği varsayılan olarak alınmaz.
 
-Bu paket **MF297D / Turkcell B18** içindir. Yeni birleşik paketin çevrimdışı testleri
-yapıldı; stoktan NAND'a baştan sona canlı kurulum testi henüz yapılmadı.
+RAM yükleyicisi **MF297D / Turkcell B16 ve B18** profillerini içerir. B16'da
+yalnız kimlik/ABI kontrolü canlı doğrulandı; hazırlama, RAM geçişi ve NAND
+kurulumu B16'da henüz canlı test edilmedi. İlk kurulum imajları değiştirilmedi.
+Yeni birleşik paketin çevrimdışı testleri yapıldı; stoktan NAND'a baştan sona
+canlı kurulum testi henüz yapılmadı.
 NAND yazılırken gücü kesmeyin. RESET kurtarması kurulup doğrulanmadan stok sistem silinmez.
 
 ### 1. Windows: Telnet'i aç

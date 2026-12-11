@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-2.0-only
-"""Fixed-B18, RAM-only MF297D bootstrap. Default mode only checks stock identity."""
+"""Verified B16/B18 ABI, RAM-only MF297D bootstrap. Default mode only checks identity."""
 from pathlib import Path
 import argparse,base64,ctypes,getpass,hashlib,json,os,re,secrets,socket,struct,subprocess,sys,threading,time,zlib
 from telnet_client import TelnetClient
 
 SYMBOLS={'kernel_restart_prepare':0x8033a9b0,'migrate_to_reboot_cpu':0x8033aa04,'cpu_hotplug_enable':0x80321808,'machine_shutdown':0x803122fc,'soft_restart':0x803122c8,'v7_coherent_kern_range':0x8030307c,'freeze_processes':0x8035856c,'thaw_processes':0x80358428,'sys_sync':0x804062c8}
+ABI_SHA256='a6b9a54ab0516636f789e18bb90bdaf4b7a70944172239271013283774f7c72b'
+STOCK_PROFILES={
+ 'CR_TKCTURMF297DV1.0.0B16':'MF297D-Turkey-B16-4.4.60',
+ 'CR_TKCTURMF297DV1.0.0B18':'MF297D-Turkey-B18-4.4.60',
+}
 FILES=[('Image','Image','/tmp/mf297d-Image'),('dtb','mf297d.dtb','/tmp/mf297d-ram.dtb'),('initrd','initramfs.cpio','/tmp/mf297d-initramfs.cpio')]
 
 def open_listener(port=0,host='192.168.1.2'):
@@ -41,9 +46,22 @@ def run(c,cmd,timeout=30):
  if rc:raise RuntimeError('Modem komutu basarisiz: '+cmd+'\n'+text[-500:])
  return text
 def has_hash(text,value):return bool(re.search(r'(?m)^'+re.escape(value)+r'\s+',text))
+def manifest_firmwares(m):
+ if m.get('stock_kernel')!='4.4.60' or m.get('bootconfig_sha256')!=ABI_SHA256:
+  raise ValueError('Paketin stok kernel/bootconfig ABI profili taninmiyor')
+ if m.get('format')=='MF297D-B18-STOCK-RAM-1':
+  if m.get('stock_firmware')!='CR_TKCTURMF297DV1.0.0B18':raise ValueError('Eski B18 paket profili gecersiz')
+  return [m['stock_firmware']]
+ if m.get('format')!='MF297D-STOCK-RAM-2':raise ValueError('Taninmayan RAM paketi')
+ values=m.get('stock_firmwares')
+ if not isinstance(values,list) or not values or any(not isinstance(v,str) or v not in STOCK_PROFILES for v in values) or len(set(values))!=len(values):
+  raise ValueError('Paketin B16/B18 stok yazilim profilleri gecersiz')
+ return values
+
 def verify_bundle(b):
  m=json.loads((b/'MANIFEST.json').read_text())
- if m['format']!='MF297D-B18-STOCK-RAM-1' or not m['all_25_mtd_readonly'] or not m['no_nand_or_env_writer']:raise ValueError('Taninmayan RAM paketi')
+ manifest_firmwares(m)
+ if m.get('all_25_mtd_readonly') is not True or m.get('no_nand_or_env_writer') is not True:raise ValueError('RAM paketinin flash korumasi gecersiz')
  if m.get('transfer_protocol')!='tcp-port-argument-v2':raise ValueError('Bu EXE guncel stock-ram klasoruyle kullanilmali; yalniz EXE dosyasini degistirmeyin.')
  for n,v in m['files'].items():
   if Path(n).name!=n or (b/n).stat().st_size!=v['bytes'] or digest(b/n)!=v['sha256']:raise ValueError('Paket hash/boyut hatasi: '+n)
@@ -53,16 +71,24 @@ def verify_bundle(b):
  return m
 def verify_stock(c,m):
  text=run(c,'uname -r; nv get cr_version; nv get model_name; sha256sum /lib/modules/4.4.60/bootconfig.ko')
- if not re.search(r'(?m)^4\.4\.60\r?$',text) or m['stock_firmware'] not in text or not re.search(r'(?m)^MF297D\r?$',text) or not has_hash(text,m['bootconfig_sha256']):raise ValueError('Yalniz eslesen B18 / Linux4.4.60 / bootconfig ABI destekleniyor')
+ firmware=re.findall(r'(?m)^(CR_[A-Za-z0-9_.-]+)\r?$',text)
+ if len(firmware)!=1:raise ValueError('Stok yazilim surumu tek bir deger olarak okunamadi')
+ firmware=firmware[0]
+ if firmware not in manifest_firmwares(m):raise ValueError('Bu pakette desteklenmeyen stok yazilim: '+firmware+'. Guncel B16/B18 paketinin tamamini kullanin.')
+ if not re.search(r'(?m)^4\.4\.60\r?$',text):raise ValueError('Kernel uyusmuyor: Linux 4.4.60 gerekiyor')
+ if not re.search(r'(?m)^MF297D\r?$',text):raise ValueError('Model uyusmuyor: yalniz MF297D destekleniyor')
+ if not has_hash(text,ABI_SHA256):raise ValueError('bootconfig.ko ABI ozeti uyusmuyor; bu kernel icin RAM modulu dogrulanmadi')
  text=run(c,'grep -E " ('+'|'.join(SYMBOLS)+')$" /proc/kallsyms')
  found={n:int(v,16) for v,n in re.findall(r'(?m)^([0-9a-f]+) [Tt] (\w+)\r?$',text)}
- if found!=SYMBOLS:raise ValueError('Stok kernel gecis adresleri eslesmiyor')
+ if found!=SYMBOLS:
+  changed=sorted(n for n in set(found)|set(SYMBOLS) if found.get(n)!=SYMBOLS.get(n))
+  raise ValueError('Stok kernel gecis adresleri eslesmiyor: '+', '.join(changed))
  for path,value in [('soc/nss@40000000/reg','07a00000000001000b11100000001000'),('soc/watchdog@b017000/reg','0b01700000001000')]:
   text=run(c,'base64 /proc/device-tree/'+path)
   if not re.search(r'(?m)^'+re.escape(base64.b64encode(bytes.fromhex(value)).decode())+r'\s*$',text):raise ValueError('Stok donanim kimligi eslesmiyor: '+path)
  text,rc=c.command('grep "^mf297d_ramboot " /proc/modules')
  if rc==0:raise ValueError('Bir RAM modulu zaten yuklu; otomatik degistirilmez')
- return {'stock_firmware':m['stock_firmware'],'kernel':'4.4.60','root_telnet':True,'kernel_abi_and_symbols_verified':True}
+ return {'stock_firmware':firmware,'stock_profile':STOCK_PROFILES[firmware],'kernel':'4.4.60','root_telnet':True,'kernel_abi_and_symbols_verified':True}
 def upload_small(c,p,remote):
  text,rc=c.command('sha256sum '+remote+' 2>/dev/null')
  if rc==0:
@@ -191,4 +217,7 @@ def main():
   c.close()
   if listener:listener.close()
   remove_firewall(firewall)
-if __name__=='__main__':main()
+if __name__=='__main__':
+ try:main()
+ except (ValueError,RuntimeError,TimeoutError,ConnectionError,PermissionError) as error:
+  print('Hata: '+str(error),file=sys.stderr);sys.exit(1)
