@@ -57,4 +57,4 @@ ubiupdatevol /dev/ubi0_4 kernel.bin
 [ "$(sha256sum /dev/ubi0_4 | cut -d' ' -f1)" = @KERNEL_SHA@ ]
 sync
 echo 'Native image verified. Recovery preserved; stock OS removed; rebooting single OpenWrt.'
-reboot
+# The client first verifies this log and the job exit status, then sends reboot.

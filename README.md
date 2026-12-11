@@ -1,12 +1,20 @@
 # ZTE MF297D — OpenWrt + NSS ve LuCI güncelleme
 
+## 11 Aralık 2026: NAND kurulum doğrulaması ve DHCP düzeltmesi
+
+NAND aşamasında SSH kopmasının başarı sayılması düzeltildi. Yazıcı oturumdan
+ayrı çalışır; normal NAND açılışı ve FIT v1 doğrulanmadan başarı verilmez.
+İlk kurulum rootfs'indeki eksik dnsmasq kullanıcı/grubu eklendi.
+[Sorun, düzeltme ve test kapsamı](docs/FIRST-INSTALL-FIX-20261211.md).
+
 ## 11 Aralık 2026: stok B16 RAM yükleyici profili
 
 Stok RAM uygulamasına Turkcell B16 profili eklendi. Gerçek cihazda kernel,
 modül ABI özeti, geçiş adresleri ve donanım kimlikleri B18 ile aynı çıktı;
 yeni Windows EXE'sinin `--check` kontrolü B16'da geçti. Hash ve donanım
 kontrolleri korunuyor. [Test kapsamı ve B16 notları](docs/STOCK-B16.md).
-B16'da gerçek RAM geçişi ve NAND kurulumu henüz canlı test edilmedi.
+B16'daki yarım kalan NAND aşaması sonradan tamamlandı ve DivineWRT v5
+sysupgrade doğrulandı. Yeni ZIP ile stoktan sıfırdan tam tur tekrarlanmadı.
 
 ## 7 Aralık 2026: xDivine-Ray 1.0.34
 
@@ -125,8 +133,9 @@ NAND imajı, kexec ve kurulum araçları hazırdır. Dosya derlemeniz veya ayrı
 imaj seçmeniz gerekmez. Tam stok yedeği varsayılan olarak alınmaz.
 
 RAM yükleyicisi **MF297D / Turkcell B16 ve B18** profillerini içerir. B16'da
-yalnız kimlik/ABI kontrolü canlı doğrulandı; hazırlama, RAM geçişi ve NAND
-kurulumu B16'da henüz canlı test edilmedi. İlk kurulum imajları değiştirilmedi.
+kimlik/ABI kontrolü ile sonradan tamamlanan NAND aşaması ve DivineWRT v5
+sysupgrade doğrulandı. Yeni ZIP ile stoktan sıfırdan tam tur tekrarlanmadı.
+NAND rootfs'i FIT v1 desteği ve dnsmasq hesabı için güncellenmiştir.
 Yeni birleşik paketin çevrimdışı testleri yapıldı; stoktan NAND'a baştan sona
 canlı kurulum testi henüz yapılmadı.
 NAND yazılırken gücü kesmeyin. RESET kurtarması kurulup doğrulanmadan stok sistem silinmez.
@@ -228,6 +237,11 @@ Bu komut fiziksel kurtarma açılışını doğrular. Başarılı olmadan NAND k
 
 ### 6. PC Ubuntu: OpenWrt'yi NAND'a kur
 
+Kurtarma arayüzünün açılması NAND kurulumunun bittiği anlamına gelmez.
+Bu adım tamamlanmadan LuCI'den DivineWRT/sysupgrade yüklemeyin; Force Flash
+kurulumun NAND aşamasının yerine geçmez. `fit-v1` ayrı indirilen bir dosya
+değil, açılış ENV düzenidir.
+
 ```sh
 cd ~/MF297D-Ilk-Kurulum
 python3 stock/first_install.py nand
@@ -237,6 +251,17 @@ python3 stock/first_install.py nand
 Ethernet bağlantısı kesilmemeli. Bootloader, ART/MAC, radyo firmware'leri ve
 RESET kurtarma hacmi korunur. Stokla dual boot kurulmaz.
 Yeniden açıldıktan sonra <http://192.168.1.1> adresine girip root parolası belirle.
+
+Kurucu artık bağlantı kopmasını başarı saymaz. Yazıcı SSH bağlantısından ayrı
+çalışır; son doğrulama ve çıkış kodu alındıktan sonra yeniden başlatılır.
+Normal NAND açılışı, FIT v1, kernel/rootfs/kurtarma hash'leri ve dnsmasq çalışması
+doğrulanmadan başarılı kurulum mesajı verilmez. Durum kontrolü:
+
+```sh
+python3 stock/first_install.py status
+```
+
+`recovery-ram` çıkarsa LuCI sysupgrade kullanmayın; aşama kaydını inceleyin.
 
 Sonraki LuCI güncellemelerinde yalnız **`...-sysupgrade.bin`** kullanılır.
 Paketin `...-nand.bin` dosyası ilk kurucu içindir; LuCI'ye yüklenmez.
@@ -263,7 +288,9 @@ bu belge yeni paketle ilk kurulum yapanlar için gerekli değildir.
 - Bakım/RAM çekirdeklerinde `maxcpus=1 nr_cpus=1` açılış ayarı.
 - Tam stok yedeği zorunluluğunun kaldırılması ve hazır dosyaları seçen kurulum komutları.
 
-Bu ZIP'teki firmware, 20 Kasım temel imajlarıdır. Sonradan kaynaklara eklenen
+Bu ZIP 20 Kasım temel imajlarını kullanır; ilk kurulum NAND rootfs'i FIT v1
+sysupgrade desteği ve eksik dnsmasq kullanıcı/grubu için güncellenmiştir.
+Bu nedenle eski 20 Kasım `nand.bin` dosyasıyla aynı değildir. Sonradan kaynaklara eklenen
 Xray/TSO/GRO performans yamaları için güncel kaynaklardan yeniden derleme gerekir;
 kurulum araçlarının güncellenmesi yeni firmware derlendiği anlamına gelmez.
 

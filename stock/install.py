@@ -12,6 +12,38 @@ from prepare_install import Device
 
 INPUTS=['kernel.bin','rootfs.bin','recovery.itb','overlay.ubifs','env-helper','erase-tail','kexec','install_phase_a.sh','install_phase_b.sh','SHA256SUMS','prefix.before.sha256','prefix.after.sha256']
 def sha(b):return hashlib.sha256(b).hexdigest()
+
+def confirm_install_log(data,phase,rc):
+ marker={'a':b'Recovery staged. Next: physical RESET boot and verification. Stock OS has NOT been removed.',
+         'b':b'Native image verified. Recovery preserved; stock OS removed; rebooting single OpenWrt.'}[phase]
+ if rc not in [0,-1]:raise RuntimeError('Installation stopped with exit status '+str(rc)+'. Preserve the log; NO automatic retry.')
+ if marker not in data.splitlines():
+  raise RuntimeError('Installation completion was NOT verified. SSH disconnect is not success. Preserve the phase log; NO automatic retry.')
+
+def run_phase_b_job(d,path,log,timeout=600):
+ # The writer must not depend on the SSH channel staying open. Its one-shot
+ # lock also prevents an accidental second execution in the same RAM boot.
+ d.read('cd '+path+'; (set -C; : > phase-b.started) || exit 1; '
+        '(trap "" HUP; sh install_phase_b.sh > phase-b.log 2>&1; rc=$?; '
+        'printf "%s\\n" "$rc" > phase-b.status) < /dev/null > /dev/null 2>&1 &')
+ seen=b'';end=time.monotonic()+timeout
+ with log.open('xb') as f:
+  while time.monotonic()<end:
+   data=d.read('cat '+path+'/phase-b.log 2>/dev/null || true')
+   if not data.startswith(seen):raise RuntimeError('Phase B log changed unexpectedly; no automatic retry')
+   delta=data[len(seen):];seen=data;f.write(delta);f.flush()
+   if delta:print(delta.decode(errors='replace'),end='',flush=True)
+   status=d.read('if test -f '+path+'/phase-b.status; then cat '+path+'/phase-b.status; fi').strip()
+   if status:
+    # Read the final log again: the writer may have finished after the first read.
+    data=d.read('cat '+path+'/phase-b.log')
+    if not data.startswith(seen):raise RuntimeError('Phase B final log mismatch')
+    delta=data[len(seen):];f.write(delta);f.flush()
+    if delta:print(delta.decode(errors='replace'),end='',flush=True)
+    if not status.isdigit():raise RuntimeError('Invalid phase B exit status')
+    return int(status)
+   time.sleep(1)
+ raise TimeoutError('Phase B has no verified completion status. Preserve the log; do not start another writer.')
 def upload(d,p,dst):
  data=p.read_bytes();c=d.t.open_session();c.settimeout(180);c.exec_command('test ! -L '+dst+'; umask 077; cat > '+dst);c.sendall(data);c.shutdown_write();c.makefile('rb').read();rc=c.recv_exit_status();c.close()
  if rc or d.read('sha256sum '+dst).decode().split()[0]!=sha(data):raise ValueError('Upload failed: '+p.name)
@@ -82,12 +114,41 @@ def install_inputs(out,plan,phase):
    proof=json.loads((out/'RESET-PROOF.private.json').read_text());(out/'RESET-PERMIT').write_bytes((plan['owner_token']+'\n').encode());(out/'LOWER-SHA256').write_bytes((proof['lower_sha256']+'\n').encode())
    for n in ['RESET-PERMIT','LOWER-SHA256']:upload(d,out/n,path+'/'+n)
   d.read('chmod 500 '+path+'/env-helper '+path+'/erase-tail '+path+'/kexec; cd '+path+'; sha256sum -c SHA256SUMS')
-  log=out/('phase-'+phase+'-execution.private.log');c=d.t.open_session();c.settimeout(600);c.exec_command('cd '+path+'; sh install_phase_'+phase+'.sh 2>&1')
-  with log.open('xb') as f:
-   while data:=c.recv(16384):f.write(data);print(data.decode(errors='replace'),end='',flush=True)
-  rc=c.recv_exit_status();c.close()
-  if rc not in [0,-1]:raise RuntimeError('Install script stopped. Preserve log and backups; NO automatic retry: '+str(rc))
+  log=out/('phase-'+phase+'-execution.private.log')
+  if phase=='b':rc=run_phase_b_job(d,path,log)
+  else:
+   c=d.t.open_session();c.settimeout(600);c.exec_command('cd '+path+'; sh install_phase_'+phase+'.sh 2>&1')
+   with log.open('xb') as f:
+    while data:=c.recv(16384):f.write(data);f.flush();print(data.decode(errors='replace'),end='',flush=True)
+   rc=c.recv_exit_status();c.close()
+  confirm_install_log(log.read_bytes(),phase,rc)
+  if phase=='b' and rc==0:
+   # Only reboot after the caller has received and checked the complete log.
+   d.read('sync')
+   c=d.t.open_session();c.exec_command('reboot');time.sleep(1);c.close()
  finally:d.close()
+
+def verify_native_boot(out,plan,timeout=240):
+ end=time.monotonic()+timeout;last='not reachable'
+ while time.monotonic()<end:
+  d=None
+  try:
+   d=Device(plan['router']);args=d.read('cat /proc/cmdline').split()
+   if b'root=/dev/ubiblock0_5' not in args or b'mf297d.recovery=1' in args:raise ValueError('device is still in RAM/recovery, not NAND')
+   if d.read('cat /tmp/sysinfo/board_name').strip()!=b'zte,mf297d':raise ValueError('wrong device model')
+   d.read('/usr/libexec/mf297d-upgrade-guard --check-env /dev/mtd10ro')
+   d.read('id dnsmasq; pidof dnsmasq')
+   prefix(d,plan)
+   for i,name in [(4,'kernel.bin'),(5,'rootfs.bin'),(7,'recovery.itb')]:
+    if d.read('sha256sum /dev/ubi0_'+str(i)).decode().split()[0]!=sha((out/name).read_bytes()):raise ValueError('NAND volume readback mismatch: '+name)
+   proof={'native_nand_boot_verified':True,'fit_v1_verified':True,'dnsmasq_running':True,'protected_prefix_verified':True,'kernel_rootfs_recovery_verified':True}
+   (out/'NAND-BOOT-VERIFIED.private.json').write_text(json.dumps(proof,indent=2)+'\n')
+   print('Normal NAND boot, FIT v1, dnsmasq and image readback verified. LuCI sysupgrade is ready.')
+   return proof
+  except Exception as error:last=str(error);time.sleep(3)
+  finally:
+   if d:d.close()
+ raise RuntimeError('Normal NAND boot was NOT verified: '+last+'. Preserve logs; do not force sysupgrade from recovery.')
 def main():
  p=argparse.ArgumentParser(description=__doc__);p.add_argument('--ready',type=Path,required=True);g=p.add_mutually_exclusive_group(required=True);g.add_argument('--phase-a',action='store_true');g.add_argument('--verify-reset',action='store_true');g.add_argument('--phase-b',action='store_true');a=p.parse_args()
  out=a.ready.resolve();plan=json.loads((out/'owner-plan.private.json').read_text())
@@ -96,5 +157,5 @@ def main():
  if a.phase_b and not (out/'RESET-PROOF.private.json').is_file():raise ValueError('Run --verify-reset after the physical RESET boot before phase B')
  phase='a' if a.phase_a else 'b';handoff(out,plan,phase);install_inputs(out,plan,phase)
  if phase=='a':print('\nNow power off, hold RESET while powering on, release after 7 seconds. Wait 90 seconds; run --verify-reset. Original OS is still present until phase B.')
- else:print('\nSingle OpenWrt NAND install requested. Wait 90 seconds; verify native boot before considering it successful. Recovery remains stored.')
+ else:verify_native_boot(out,plan)
 if __name__=='__main__':main()

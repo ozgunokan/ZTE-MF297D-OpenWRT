@@ -15,6 +15,26 @@ import tarfile
 import tempfile
 
 
+def ensure_dnsmasq_account(root):
+    """Retain existing identities and add the account required by dnsmasq."""
+    passwd=root/'etc/passwd'; group=root/'etc/group'; shadow=root/'etc/shadow'
+    for path,name,number,line in [
+        (passwd,'dnsmasq','453','dnsmasq:x:453:453:dnsmasq:/var/run/dnsmasq:/bin/false'),
+        (group,'dnsmasq','453','dnsmasq:x:453:')]:
+        rows=path.read_text().splitlines()
+        existing=[r.split(':') for r in rows if r.split(':')[0]==name]
+        if existing:
+            if len(existing)!=1 or existing[0][2]!=number or (path==passwd and existing[0][3]!='453'):
+                raise ValueError('Unexpected dnsmasq identity in '+str(path))
+            continue
+        if any(len(r.split(':'))>2 and r.split(':')[2]==number for r in rows):
+            raise ValueError('dnsmasq ID 453 is already assigned in '+str(path))
+        path.write_text('\n'.join(rows+[line])+'\n')
+    if shadow.is_file():
+        rows=shadow.read_text().splitlines()
+        if not any(r.startswith('dnsmasq:') for r in rows):shadow.write_text('\n'.join(rows+['dnsmasq:*:0:0:99999:7:::'])+'\n')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--nand', type=Path, required=True)
@@ -41,6 +61,7 @@ def main():
             assert hashlib.sha256(data).hexdigest() == manifest['files'][name]['sha256']
         root = work/'root'
         subprocess.run(['unsquashfs', '-d', str(root), str(work/'rootfs.bin')], check=True)
+        ensure_dnsmasq_account(root)
         platform = root/'lib/upgrade/platform.sh'
         platform.write_text(enable.patch_platform(platform.read_text()), encoding='utf-8')
         hook = root/'lib/upgrade/mf297d.sh'

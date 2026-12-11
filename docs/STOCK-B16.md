@@ -25,9 +25,11 @@ Paket SHA256 doğrulaması ve Windows dinleyici açma kontrolü de geçti.
 B16/B18 profili, bilinmeyen sürümler ve ABI/hardware hata yolları ile
 mevcut aktarım regresyonlarında 15 test geçti.
 
-**B16 üzerinde hazırlama modülü, gerçek RAM geçişi ve NAND kurulumu henüz
-canlı test edilmedi.** `--check` başarısı bu aşamaların geçtiği anlamına gelmez.
-Kontrol sırasında cihazın firmware'i veya ENV'si değiştirilmedi.
+İlk profil kontrolünde yalnız `--check` canlı test edildi. Sonrasında aynı B16
+cihazdaki yarım kalmış NAND aşaması tamamlandı; normal açılış, FIT v1 ve
+DivineWRT v5 sysupgrade doğrulandı. [NAND aşaması düzeltmesi ve kapsamı](FIRST-INSTALL-FIX-20261211.md).
+Yeni ZIP ile stoktan RAM geçişinden başlayarak tam tur yeniden yapılmadı;
+`--check` sonucu tek başına bu aşamaların geçtiği anlamına gelmez.
 
 ```powershell
 .\MF297D-Stok-RAM.exe --check
